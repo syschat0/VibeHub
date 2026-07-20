@@ -1,0 +1,128 @@
+/* 심슨 테마 — 카툰 스티커 스타일.
+   쨍한 하늘색 배경 + 구름, 크림 카드에 검정 테두리·하드 섀도, 노랑 활성 요소, 핑크 주 버튼. */
+[data-theme='simpsons'] {
+  color-scheme: light;
+
+  --bg: #45bdf5;
+  --bg-panel: #fdf8ea;
+  --bg-hover: #ffe97a;
+  --bg-code: #2b1c0e;
+
+  --border: #1a1a1a;
+
+  --text: #1c1408;
+  --text-dim: #7a6a3d;
+  --text-code: #ffe9a8;
+
+  --accent: #1569a8;
+  --accent-contrast: #ffffff;
+  --green: #1f9d55;
+  --red: #d6392e;
+  --yellow: #c98a00;
+  --dot-stopped: #8a7a52;
+
+  --backdrop: rgba(20, 40, 70, 0.5);
+
+  --font-body: 'Comic Sans MS', 'Comic Sans', 'Malgun Gothic', cursive, sans-serif;
+  --font-heading: var(--font-body);
+  --mono: 'Cascadia Code', Consolas, 'Courier New', monospace;
+
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-pill: 24px;
+
+  --hard-shadow: 4px 4px 0 rgba(26, 26, 26, 0.85);
+  --hard-shadow-sm: 2px 2px 0 rgba(26, 26, 26, 0.85);
+  --simpsons-yellow: #ffd90f;
+  --simpsons-pink: #f291be;
+}
+
+/* 하늘에 떠 있는 구름 */
+[data-theme='simpsons'] body {
+  background-image:
+    radial-gradient(190px 60px at 12% 16%, rgba(255, 255, 255, 0.85) 99%, transparent 100%),
+    radial-gradient(240px 75px at 85% 8%, rgba(255, 255, 255, 0.75) 99%, transparent 100%),
+    radial-gradient(160px 50px at 70% 55%, rgba(255, 255, 255, 0.55) 99%, transparent 100%),
+    radial-gradient(210px 65px at 25% 82%, rgba(255, 255, 255, 0.65) 99%, transparent 100%),
+    radial-gradient(150px 45px at 92% 78%, rgba(255, 255, 255, 0.5) 99%, transparent 100%);
+  background-repeat: no-repeat;
+}
+
+/* 카드·모달: 두꺼운 검정 테두리 + 오프셋 그림자 */
+[data-theme='simpsons'] .panel,
+[data-theme='simpsons'] .project-card {
+  border-width: 2px;
+  box-shadow: var(--hard-shadow);
+}
+[data-theme='simpsons'] .modal {
+  border-width: 2px;
+  box-shadow: 6px 6px 0 rgba(26, 26, 26, 0.85);
+}
+
+/* 버튼: 스티커 느낌 */
+[data-theme='simpsons'] button,
+[data-theme='simpsons'] .btn {
+  border-width: 2px;
+  background: #fdf8ea;
+  box-shadow: var(--hard-shadow-sm);
+  font-weight: 700;
+}
+[data-theme='simpsons'] button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+[data-theme='simpsons'] button.primary {
+  background: var(--simpsons-pink);
+  border-color: var(--border);
+  color: #ffffff;
+}
+[data-theme='simpsons'] button.small { box-shadow: none; }
+
+/* 입력: 흰 배경 + 검정 테두리 */
+[data-theme='simpsons'] input[type='text'],
+[data-theme='simpsons'] input[type='number'],
+[data-theme='simpsons'] textarea,
+[data-theme='simpsons'] select {
+  background: #ffffff;
+  border-width: 2px;
+}
+
+/* 탭: 활성 탭을 노랑 알약으로 */
+[data-theme='simpsons'] .tabs { border-bottom: none; gap: 8px; }
+[data-theme='simpsons'] .tabs button {
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+  background: none;
+}
+[data-theme='simpsons'] .tabs button.active {
+  background: var(--simpsons-yellow);
+  border-color: var(--border);
+  color: var(--border);
+  box-shadow: var(--hard-shadow-sm);
+}
+
+/* 사이드바: 크림 카드 + 노랑 로고 스티커, 활성 메뉴는 노랑 알약 */
+[data-theme='simpsons'] .sidebar {
+  border-right-width: 2px;
+}
+[data-theme='simpsons'] .sidebar .logo {
+  background: var(--simpsons-yellow);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 6px 12px;
+  margin-bottom: 14px;
+  width: fit-content;
+  color: var(--border);
+  box-shadow: var(--hard-shadow-sm);
+}
+[data-theme='simpsons'] .sidebar .logo span { color: var(--accent); }
+[data-theme='simpsons'] .sidebar a.nav-link {
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+}
+[data-theme='simpsons'] .sidebar a.nav-link.active {
+  background: var(--simpsons-yellow);
+  border-color: var(--border);
+  color: var(--border);
+}

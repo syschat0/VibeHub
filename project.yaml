@@ -1,0 +1,24 @@
+name: VibeHub
+description: 여러 로컬 개발 프로젝트를 한곳에서 확인하고 실행하는 프로젝트 관리 도구
+stack:
+  - node
+  - typescript
+  - express
+  - react
+  - vite
+commands:
+  dev: npm run dev
+  build: npm run build
+  test: npm run build
+service:
+  port: 5720
+  url: http://127.0.0.1:5720
+inject:
+  port:
+    env: VIBEHUB_PORT
+defaultMode: local
+docs:
+  - README.md
+  - TASK.md
+  - AGENTS.md
+  - PRD.md

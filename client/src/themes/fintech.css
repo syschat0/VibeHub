@@ -1,0 +1,87 @@
+/* 핀테크 테마 — 토스풍 미니멀 라이트.
+   흰 카드 + 연회색 배경, 테두리 대신 면과 옅은 그림자로 구분, 파랑 포인트, 큰 라운드. */
+[data-theme='fintech'] {
+  color-scheme: light;
+
+  --bg: #f2f4f6;
+  --bg-panel: #ffffff;
+  --bg-hover: #f2f4f6;
+  --bg-code: #f9fafb;
+
+  --border: #e5e8eb;
+
+  --text: #191f28;
+  --text-dim: #8b95a1;
+  --text-code: #333d48;
+
+  --accent: #3182f6;
+  --accent-contrast: #ffffff;
+  --green: #12b886;
+  --red: #f04452;
+  --yellow: #d97706;
+  --dot-stopped: #c3c9d0;
+
+  --backdrop: rgba(25, 31, 40, 0.4);
+
+  --font-body: 'Pretendard', -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  --font-heading: var(--font-body);
+  --mono: 'Cascadia Code', Consolas, 'Courier New', monospace;
+
+  --radius: 16px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+}
+
+/* 카드: 테두리 없이 흰 면 + 아주 옅은 그림자 */
+[data-theme='fintech'] .panel,
+[data-theme='fintech'] .project-card,
+[data-theme='fintech'] .modal {
+  border-color: transparent;
+  box-shadow: 0 1px 3px rgba(25, 31, 40, 0.06);
+}
+[data-theme='fintech'] .modal { box-shadow: 0 8px 24px rgba(25, 31, 40, 0.16); }
+
+/* 사이드바: 흰 면, 오른쪽 경계선만 연하게 */
+[data-theme='fintech'] .sidebar { background: #ffffff; }
+[data-theme='fintech'] .sidebar a.nav-link { font-weight: 600; }
+
+/* 버튼: 테두리 없는 회색 필 버튼, 호버 시 톤만 진해짐 */
+[data-theme='fintech'] button,
+[data-theme='fintech'] .btn {
+  border-color: transparent;
+  background: #f2f4f6;
+  font-weight: 600;
+}
+[data-theme='fintech'] button:hover:not(:disabled) {
+  border-color: transparent;
+  background: #e5e8eb;
+}
+[data-theme='fintech'] button.primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+[data-theme='fintech'] button.primary:hover:not(:disabled) { background: #1b6ef3; }
+
+/* 입력: 연회색 채움형 필드, 포커스 시 파랑 테두리 */
+[data-theme='fintech'] input[type='text'],
+[data-theme='fintech'] input[type='number'],
+[data-theme='fintech'] textarea,
+[data-theme='fintech'] select {
+  background: #f2f4f6;
+  border-color: transparent;
+}
+[data-theme='fintech'] input:focus,
+[data-theme='fintech'] textarea:focus {
+  background: #ffffff;
+  border-color: var(--accent);
+}
+
+/* 칩·배지: 완전한 알약 + 채움형 */
+[data-theme='fintech'] .chip { border-color: transparent; }
+[data-theme='fintech'] .badge {
+  border-color: transparent;
+  font-weight: 600;
+}
+[data-theme='fintech'] .badge.ok { background: color-mix(in srgb, var(--green) 10%, transparent); }
+[data-theme='fintech'] .badge.warn { background: color-mix(in srgb, var(--yellow) 10%, transparent); }
+[data-theme='fintech'] .badge.err { background: color-mix(in srgb, var(--red) 10%, transparent); }

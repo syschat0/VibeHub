@@ -1,0 +1,48 @@
+/* 뉴스페이퍼 테마 — 미색 종이에 세리프 활자, 각진 모서리, 잉크 느낌의 선. */
+[data-theme='newspaper'] {
+  color-scheme: light;
+
+  --bg: #f5f1e6;
+  --bg-panel: #fdfbf3;
+  --bg-hover: #ece6d4;
+  --bg-code: #efeadb;
+
+  --border: #c9c1ab;
+
+  --text: #1a1a1a;
+  --text-dim: #6b675c;
+  --text-code: #1a1a1a;
+
+  --accent: #8b1e1e;
+  --accent-contrast: #fdfbf3;
+  --green: #2e6b30;
+  --red: #a02020;
+  --yellow: #8a6d00;
+  --dot-stopped: #9a937f;
+
+  --backdrop: rgba(30, 25, 15, 0.4);
+
+  --font-body: Georgia, 'Times New Roman', 'Batang', serif;
+  --font-heading: Georgia, 'Times New Roman', 'Batang', serif;
+  --mono: 'Courier New', Courier, monospace;
+
+  --radius: 0px;
+  --radius-sm: 0px;
+  --radius-pill: 0px;
+}
+
+/* 신문 제호 느낌: 굵은 세리프 + 이중 밑줄 */
+[data-theme='newspaper'] .content h1 {
+  border-bottom: 3px double var(--text);
+  padding-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+[data-theme='newspaper'] .sidebar .logo {
+  font-family: var(--font-heading);
+  border-bottom: 3px double var(--text);
+  margin-bottom: 8px;
+}
+[data-theme='newspaper'] .sidebar a.nav-link.active {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

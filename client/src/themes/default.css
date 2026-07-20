@@ -1,0 +1,40 @@
+/* 기본 테마 (다크). :root에도 걸어 data-theme 미적용 시 폴백이 되게 한다. */
+:root,
+[data-theme='default'] {
+  color-scheme: dark;
+
+  /* 배경 */
+  --bg: #0f1115;
+  --bg-panel: #171a21;
+  --bg-hover: #1e2230;
+  --bg-code: #0a0c10;
+
+  /* 선 */
+  --border: #2a2f3d;
+
+  /* 글자 */
+  --text: #e6e9f0;
+  --text-dim: #9aa3b5;
+  --text-code: var(--text);
+
+  /* 포인트 색 */
+  --accent: #5b8cff;
+  --accent-contrast: #ffffff;
+  --green: #3ecf8e;
+  --red: #ff6b6b;
+  --yellow: #f0c040;
+  --dot-stopped: #555c6e;
+
+  /* 기타 */
+  --backdrop: rgba(0, 0, 0, 0.55);
+
+  /* 폰트 */
+  --font-body: 'Segoe UI', 'Malgun Gothic', sans-serif;
+  --font-heading: var(--font-body);
+  --mono: 'Cascadia Code', Consolas, 'Courier New', monospace;
+
+  /* 모서리 */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-pill: 20px;
+}
