@@ -53,9 +53,15 @@ api.post('/projects', wrap(async (req, res) => {
     throw fail(400, 'not-found', `폴더를 찾을 수 없습니다: ${abs}`);
 
   const entry = addEntry(abs);
-  // project.yaml이 없으면 기존 파일 분석으로 초안 생성
-  if (!fs.existsSync(yamlPath(abs))) {
-    writeYamlDraft(abs, inferProject(abs));
+  // project.yaml이 없으면 기존 파일 분석으로 초안 생성.
+  // 초안 생성이 실패하면 등록만 남지 않도록 되돌린다.
+  try {
+    if (!fs.existsSync(yamlPath(abs))) {
+      writeYamlDraft(abs, inferProject(abs));
+    }
+  } catch (e) {
+    removeEntry(entry.id);
+    throw fail(500, 'draft-failed', `project.yaml 초안을 생성하지 못했습니다: ${(e as Error).message}`);
   }
   res.status(201).json({ project: await assembleProject(entry) });
 }));
@@ -112,7 +118,13 @@ api.get('/projects/:id/file', wrap(async (req, res) => {
     throw fail(403, 'forbidden-ext', '허용되지 않은 파일 형식입니다.');
   if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile())
     throw fail(404, 'not-found', '파일이 없습니다.');
-  res.json({ name, content: fs.readFileSync(resolved, 'utf8') });
+  // symlink가 프로젝트 폴더 밖을 가리키는 경우를 차단한다 (경로 문자열 검사만으로는 통과하므로).
+  const realRoot = fs.realpathSync(path.resolve(entry.path));
+  const realFile = fs.realpathSync(resolved);
+  const realRel = path.relative(realRoot, realFile);
+  if (!realRel || realRel.startsWith('..') || path.isAbsolute(realRel))
+    throw fail(403, 'forbidden-path', '프로젝트 폴더 밖의 파일은 읽을 수 없습니다.');
+  res.json({ name, content: fs.readFileSync(realFile, 'utf8') });
 }));
 
 // ---------- 실행 / 중지 ----------

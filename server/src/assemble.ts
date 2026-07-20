@@ -59,20 +59,41 @@ export async function assembleProject(entry: RegistryEntry, otherDeclaredPorts?:
   };
 }
 
-/** 특정 프로젝트를 제외한 나머지 프로젝트들의 선언 포트 맵 (port → 프로젝트명) */
-export async function declaredPortsExcept(excludeId: string): Promise<Map<number, string>> {
-  const map = new Map<number, string>();
+interface DeclaredPort {
+  id: string;
+  port: number;
+  name: string;
+}
+
+/** 등록된 모든 프로젝트의 선언 포트를 project.yaml 1회 읽기로 수집한다. */
+function declaredPorts(): DeclaredPort[] {
+  const items: DeclaredPort[] = [];
   for (const entry of listEntries()) {
-    if (entry.id === excludeId) continue;
     if (!fs.existsSync(entry.path)) continue;
     const { yaml } = loadYaml(entry.path);
     const port = yaml?.service?.port;
-    if (port !== undefined && !map.has(port)) map.set(port, yaml?.name || entry.id);
+    if (port !== undefined) items.push({ id: entry.id, port, name: yaml?.name || entry.id });
+  }
+  return items;
+}
+
+/** 수집된 선언 포트에서 특정 프로젝트를 뺀 맵 (port → 프로젝트명) */
+function portsExcept(all: DeclaredPort[], excludeId: string): Map<number, string> {
+  const map = new Map<number, string>();
+  for (const d of all) {
+    if (d.id === excludeId) continue;
+    if (!map.has(d.port)) map.set(d.port, d.name);
   }
   return map;
 }
 
+/** 특정 프로젝트를 제외한 나머지 프로젝트들의 선언 포트 맵 (port → 프로젝트명) */
+export async function declaredPortsExcept(excludeId: string): Promise<Map<number, string>> {
+  return portsExcept(declaredPorts(), excludeId);
+}
+
 export async function assembleAll(): Promise<ProjectInfo[]> {
-  const entries = listEntries();
-  return Promise.all(entries.map((e) => assembleProject(e)));
+  // 선언 포트는 프로젝트마다 다시 읽지 않고 한 번만 수집한다 (N개 프로젝트 → N² yaml 읽기 방지)
+  const all = declaredPorts();
+  return Promise.all(listEntries().map((e) => assembleProject(e, portsExcept(all, e.id))));
 }

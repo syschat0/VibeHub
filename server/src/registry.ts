@@ -44,7 +44,7 @@ export function addEntry(projectPath: string): RegistryEntry {
   const abs = path.resolve(projectPath);
   const reg = load();
   const existing = reg.projects.find((p) => path.resolve(p.path).toLowerCase() === abs.toLowerCase());
-  if (existing) throw Object.assign(new Error('이미 등록된 프로젝트입니다.'), { code: 'duplicate' });
+  if (existing) throw Object.assign(new Error('이미 등록된 프로젝트입니다.'), { code: 'duplicate', status: 409 });
   const entry: RegistryEntry = { id: makeId(abs), path: abs, registeredAt: new Date().toISOString() };
   reg.projects.push(entry);
   save(reg);

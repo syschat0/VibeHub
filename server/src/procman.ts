@@ -7,6 +7,8 @@ import type { ProjectYaml, RunMode, RunStatus, RunMeta, OrphanProc } from './typ
 
 const RUNNING_FILE = path.join(DATA_DIR, 'running.json');
 const LOG_BUFFER_MAX = 1000;
+/** 프로세스 종료 후 stdio flush를 기다리는 최대 시간 */
+const FLUSH_GRACE_MS = 2000;
 
 interface Proc {
   info: RunStatus & { projectId: string; logBase: string };
@@ -117,7 +119,16 @@ export function start(projectId: string, projectDir: string, yaml: ProjectYaml, 
   if (child.pid === undefined) throw new Error('프로세스를 시작하지 못했습니다.');
 
   const logStream = fs.createWriteStream(logFile, { flags: 'a' });
-  logStream.write(`[VibeHub] ${startedAt} 실행: ${command} (mode=${mode}${port !== undefined ? `, port=${port}` : ''})\n`);
+  // 디스크 오류로 서버 전체가 죽지 않도록 한다. 로그 기록 실패는 실행 자체를 막지 않는다.
+  let logStreamBroken = false;
+  logStream.on('error', (err) => {
+    logStreamBroken = true;
+    console.error(`[VibeHub] 로그 파일 기록 실패 (${logFile}): ${err.message}`);
+  });
+  const writeLog = (text: string) => {
+    if (!logStreamBroken) logStream.write(text);
+  };
+  writeLog(`[VibeHub] ${startedAt} 실행: ${command} (mode=${mode}${port !== undefined ? `, port=${port}` : ''})\n`);
 
   const urls: string[] = [];
   if (port !== undefined) {
@@ -146,7 +157,7 @@ export function start(projectId: string, projectDir: string, yaml: ProjectYaml, 
   const pushLine = (line: string) => {
     proc.buffer.push(line);
     if (proc.buffer.length > LOG_BUFFER_MAX) proc.buffer.shift();
-    logStream.write(line + '\n');
+    writeLog(line + '\n');
     for (const fn of proc.listeners) fn('line', line);
   };
 
@@ -164,12 +175,26 @@ export function start(projectId: string, projectDir: string, yaml: ProjectYaml, 
     pushLine(`[VibeHub] 실행 오류: ${err.message}`);
   });
 
-  child.on('exit', (code) => {
-    if (pending) pushLine(pending);
-    pushLine(`[VibeHub] 프로세스 종료 (exit code: ${code ?? 'null'})`);
+  // 'exit'은 stdio flush를 기다리지 않아 마지막 출력(주로 실패 원인)이 유실된다.
+  // 정상 경로에서는 stdio가 모두 닫히는 'close'에서 마무리하고,
+  // 손자 프로세스가 파이프를 붙잡고 있는 경우를 대비해 타이머로 강제 마무리한다.
+  let finalized = false;
+  const finalize = (code: number | null) => {
+    if (finalized) return;
+    finalized = true;
+    clearTimeout(flushTimer);
+    if (pending) {
+      pushLine(pending);
+      pending = '';
+    }
+    pushLine(
+      proc.stopping
+        ? '[VibeHub] 사용자 요청으로 중지되었습니다.'
+        : `[VibeHub] 프로세스 종료 (exit code: ${code ?? 'null'})`,
+    );
     logStream.end();
     try {
-      const m: RunMeta = { ...meta, endedAt: new Date().toISOString(), exitCode: code };
+      const m: RunMeta = { ...meta, endedAt: new Date().toISOString(), exitCode: code, stopped: proc.stopping };
       fs.writeFileSync(metaFile, JSON.stringify(m, null, 2), 'utf8');
     } catch {
       // meta 기록 실패는 치명적이지 않음
@@ -178,7 +203,16 @@ export function start(projectId: string, projectDir: string, yaml: ProjectYaml, 
     running.delete(projectId);
     persistRunning();
     pruneOldRuns(projectId);
+  };
+
+  // 'exit'과 'close'의 발생 순서에 의존하지 않도록 양쪽 모두에서 처리한다.
+  let flushTimer: NodeJS.Timeout | undefined;
+  let exitCode: number | null = null;
+  child.on('exit', (code) => {
+    exitCode = code;
+    flushTimer = setTimeout(() => finalize(code), FLUSH_GRACE_MS);
   });
+  child.on('close', () => finalize(exitCode));
 
   return { ...proc.info };
 }

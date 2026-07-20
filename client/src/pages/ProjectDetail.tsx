@@ -195,7 +195,8 @@ function LogsTab({ p }: { p: ProjectInfo }) {
           )}
           {runs.map((r) => (
             <option key={r.file} value={r.file}>
-              {formatDateTime(r.startedAt)} — {r.exitCode === undefined || r.exitCode === null ? (r.endedAt ? '종료' : '실행') : `exit ${r.exitCode}`}
+              {formatDateTime(r.startedAt)} —{' '}
+              {r.stopped ? '중지됨' : r.exitCode === undefined || r.exitCode === null ? (r.endedAt ? '종료' : '실행') : `exit ${r.exitCode}`}
               {r.port !== undefined ? ` · 포트 ${r.port}` : ''}
             </option>
           ))}
@@ -213,6 +214,7 @@ function LogsTab({ p }: { p: ProjectInfo }) {
           startedAt={selectedMeta.startedAt}
           endedAt={selectedMeta.endedAt}
           exitCode={selectedMeta.exitCode}
+          stopped={selectedMeta.stopped}
         />
       )}
       {effective === 'live' ? (
@@ -228,16 +230,18 @@ function LogsTab({ p }: { p: ProjectInfo }) {
   );
 }
 
-function RunInfo({ command, mode, port, startedAt, endedAt, exitCode, live }: {
+function RunInfo({ command, mode, port, startedAt, endedAt, exitCode, stopped, live }: {
   command: string;
   mode: string;
   port?: number;
   startedAt: string;
   endedAt?: string;
   exitCode?: number | null;
+  stopped?: boolean;
   live?: boolean;
 }) {
-  const failed = exitCode !== undefined && exitCode !== null && exitCode !== 0;
+  // 사용자가 중지한 실행은 taskkill 때문에 0이 아닌 코드로 끝나므로 실패로 표시하지 않는다.
+  const failed = !stopped && exitCode !== undefined && exitCode !== null && exitCode !== 0;
   return (
     <div className="panel" style={{ padding: '8px 12px', marginBottom: 12 }}>
       <div className="mono" style={{ marginBottom: 4, wordBreak: 'break-all' }}>$ {command}</div>
@@ -250,7 +254,7 @@ function RunInfo({ command, mode, port, startedAt, endedAt, exitCode, live }: {
         {exitCode !== undefined && exitCode !== null && (
           <>
             {' · '}
-            <span className={`badge ${failed ? 'err' : 'ok'}`}>exit {exitCode}</span>
+            <span className={`badge ${failed ? 'err' : 'ok'}`}>{stopped ? '중지됨' : `exit ${exitCode}`}</span>
           </>
         )}
       </div>

@@ -39,6 +39,15 @@
   - VibeHub가 실행 중인 프로젝트의 PID면 taskkill 대신 정상 `stop()` 경로로 처리 (상태·로그 정합성 유지)
   - 시스템 LISTENING 그리드에 [⛔ 종료] 버튼 + 확인 대화상자, VibeHub 관리 프로세스는 칩으로 표시
 
+- 구조 점검 후속 수정 (2026-07-21)
+  - `assembleAll`이 선언 포트 맵을 재사용하지 않아 프로젝트 N개당 project.yaml을 N²회 읽던 문제 수정 (`assemble.ts`)
+  - 실행 로그 스트림에 `error` 핸들러 추가 — 디스크 오류 시 서버 전체가 죽던 문제 수정 (`procman.ts`)
+  - 프로세스 종료 처리를 `exit` 단독에서 `exit`+`close`(+2초 flush 타임아웃)로 변경 — 즉시 실패하는 실행의 마지막 stderr 줄이 유실되던 문제 수정
+  - 미사용 상태였던 `Proc.stopping` 연결 — 사용자가 중지한 실행을 `RunMeta.stopped`로 기록하고, UI에서 빨간 `exit 1` 대신 `중지됨`으로 표시
+  - 중복 프로젝트 등록이 500으로 나가던 것을 409로 수정, project.yaml 초안 생성 실패 시 등록 롤백 추가
+  - 문서 읽기 API에 `realpath` 검사 추가 — symlink/junction으로 프로젝트 폴더 밖 파일을 읽을 수 있던 문제 차단
+  - `usePolling`에 중복 요청 가드 추가 — 응답이 폴링 주기보다 느릴 때 요청이 쌓이던 문제 수정
+
 ## 남은 문제
 
 - `openers.ts`의 에디터 명령이 `code`로 고정 — 설정에서 변경 가능하게 (PRD 4.2)

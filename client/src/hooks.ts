@@ -7,8 +7,12 @@ export function usePolling<T>(fetcher: () => Promise<T>, intervalMs: number, dep
   const [loading, setLoading] = useState(true);
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
+  const inFlight = useRef(false);
 
   const refresh = useCallback(async () => {
+    // 응답이 폴링 주기보다 느릴 때 요청이 쌓이지 않도록 한다.
+    if (inFlight.current) return;
+    inFlight.current = true;
     try {
       const d = await fetcherRef.current();
       setData(d);
@@ -16,6 +20,7 @@ export function usePolling<T>(fetcher: () => Promise<T>, intervalMs: number, dep
     } catch (e) {
       setError((e as Error).message);
     } finally {
+      inFlight.current = false;
       setLoading(false);
     }
   }, []);

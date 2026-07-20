@@ -53,6 +53,8 @@ export interface RunMeta {
   startedAt: string;
   endedAt?: string;
   exitCode?: number | null;
+  /** 사용자가 중지 버튼으로 끝낸 실행 (비정상 종료와 구분) */
+  stopped?: boolean;
 }
 
 export interface LastRun {
